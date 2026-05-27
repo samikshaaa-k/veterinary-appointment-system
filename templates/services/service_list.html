@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Our Services - Fur GroomMed{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="text-center mb-5">
+        <h1><i class="fas fa-concierge-bell"></i> Our Services</h1>
+        <p class="lead text-muted">Professional pet care services for your beloved companions</p>
+    </div>
+
+    <!-- Grooming Services -->
+    <section class="mb-5">
+        <h2 class="mb-4"><i class="fas fa-shower text-primary"></i> Grooming Services</h2>
+        {% if grooming_services %}
+        <div class="row">
+            {% for service in grooming_services %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 service-card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ service.name }}</h5>
+                        <p class="card-text text-muted">{{ service.description|truncatewords:20 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h4 text-primary mb-0">{{ service.formatted_price }}</span>
+                            <span class="badge badge-secondary">{{ service.formatted_duration }}</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'bookings:booking_create' %}?service={{ service.pk }}" class="btn btn-primary btn-block">
+                            <i class="fas fa-calendar-plus"></i> Book Now
+                        </a>
+                        {% else %}
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-block">
+                            <i class="fas fa-sign-in-alt"></i> Login to Book
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">No grooming services available at the moment.</div>
+        {% endif %}
+    </section>
+
+    <!-- Veterinary Services -->
+    <section class="mb-5">
+        <h2 class="mb-4"><i class="fas fa-stethoscope text-primary"></i> Veterinary Services</h2>
+        {% if veterinary_services %}
+        <div class="row">
+            {% for service in veterinary_services %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 service-card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ service.name }}</h5>
+                        <p class="card-text text-muted">{{ service.description|truncatewords:20 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h4 text-primary mb-0">{{ service.formatted_price }}</span>
+                            <span class="badge badge-secondary">{{ service.formatted_duration }}</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'bookings:booking_create' %}?service={{ service.pk }}" class="btn btn-primary btn-block">
+                            <i class="fas fa-calendar-plus"></i> Book Now
+                        </a>
+                        {% else %}
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-block">
+                            <i class="fas fa-sign-in-alt"></i> Login to Book
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">No veterinary services available at the moment.</div>
+        {% endif %}
+    </section>
+
+    <!-- CTA Section -->
+    {% if not user.is_authenticated %}
+    <div class="card bg-primary text-white">
+        <div class="card-body text-center py-4">
+            <h4>Ready to Book?</h4>
+            <p>Create an account to start booking appointments for your pets.</p>
+            <a href="{% url 'accounts:register' %}" class="btn btn-light">
+                <i class="fas fa-user-plus"></i> Sign Up Free
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

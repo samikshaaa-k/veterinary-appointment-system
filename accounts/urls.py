@@ -1,0 +1,23 @@
+"""
+Accounts URL Configuration
+
+URL patterns for authentication:
+- /accounts/register/
+- /accounts/login/
+- /accounts/logout/
+- /accounts/dashboard/
+- /accounts/admin-dashboard/
+"""
+
+from django.urls import path
+from . import views
+
+app_name = 'accounts'
+
+urlpatterns = [
+    path('register/', views.register_view, name='register'),
+    path('login/', views.login_view, name='login'),
+    path('logout/', views.logout_view, name='logout'),
+    path('dashboard/', views.dashboard_view, name='dashboard'),
+    path('admin-dashboard/', views.admin_dashboard_view, name='admin_dashboard'),
+]

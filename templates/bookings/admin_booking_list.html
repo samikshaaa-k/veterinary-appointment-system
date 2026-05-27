@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Bookings - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1><i class="fas fa-calendar-alt"></i> Manage Bookings</h1>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="form-inline">
+                <select name="status" class="form-control mr-2">
+                    <option value="">All Status</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <input type="date" name="date" class="form-control mr-2" value="{{ request.GET.date }}">
+                <input type="text" name="search" class="form-control mr-2" placeholder="Search..." value="{{ request.GET.search }}">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{% url 'bookings:admin_booking_list' %}" class="btn btn-secondary ml-2">Clear</a>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Pet</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>#{{ booking.id }}</td>
+                        <td>{{ booking.user.get_full_name|default:booking.user.username }}</td>
+                        <td>{{ booking.pet.name }}</td>
+                        <td>{{ booking.service.name }}</td>
+                        <td>{{ booking.appointment_date|date:"M d, Y" }}</td>
+                        <td>{{ booking.formatted_time }}</td>
+                        <td>
+                            <span class="badge {{ booking.get_status_badge_class }}">
+                                {{ booking.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'bookings:admin_booking_detail' booking.pk %}" class="btn btn-outline-primary" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if booking.status == 'PENDING' %}
+                                <a href="{% url 'bookings:admin_booking_approve' booking.pk %}" class="btn btn-success" title="Approve">
+                                    <i class="fas fa-check"></i>
+                                </a>
+                                {% endif %}
+                                {% if booking.status == 'APPROVED' %}
+                                <a href="{% url 'bookings:admin_booking_complete' booking.pk %}" class="btn btn-info" title="Complete">
+                                    <i class="fas fa-check-double"></i>
+                                </a>
+                                {% endif %}
+                                {% if booking.status != 'CANCELLED' and booking.status != 'COMPLETED' %}
+                                <a href="{% url 'bookings:admin_booking_cancel' booking.pk %}" class="btn btn-danger" title="Cancel">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No bookings found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

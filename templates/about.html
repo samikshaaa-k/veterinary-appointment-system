@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - Fur GroomMed{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4">About Fur GroomMed</h1>
+            <p class="lead text-muted">Your Trusted Partner in Pet Care</p>
+        </div>
+    </div>
+
+    <!-- About Content -->
+    <div class="row mb-5">
+        <div class="col-lg-6">
+            <h2>Our Story</h2>
+            <p>
+                Fur GroomMed was founded with a simple mission: to provide the best possible care for 
+                your beloved pets. We understand that pets are family, and they deserve nothing but 
+                the finest grooming and veterinary services.
+            </p>
+            <p>
+                Our team of experienced professionals is dedicated to ensuring your pet's health, 
+                comfort, and happiness. From routine grooming to comprehensive veterinary care, 
+                we've got all your pet's needs covered.
+            </p>
+            <p>
+                With our easy-to-use online booking system, scheduling an appointment has never 
+                been easier. No more waiting on hold or playing phone tag – book your appointment 
+                anytime, anywhere.
+            </p>
+        </div>
+        <div class="col-lg-6">
+            <img src="{% static 'images/about-pets.jpg' %}" alt="Happy Pets" class="img-fluid rounded shadow"
+                 onerror="this.src='https://via.placeholder.com/500x350?text=Our+Clinic'">
+        </div>
+    </div>
+
+    <!-- Mission & Vision -->
+    <div class="row mb-5">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-primary">
+                <div class="card-body">
+                    <h4 class="card-title text-primary">
+                        <i class="fas fa-bullseye"></i> Our Mission
+                    </h4>
+                    <p class="card-text">
+                        To provide exceptional pet care services that exceed expectations, 
+                        ensuring every pet receives personalized attention in a safe, 
+                        comfortable environment.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 border-primary">
+                <div class="card-body">
+                    <h4 class="card-title text-primary">
+                        <i class="fas fa-eye"></i> Our Vision
+                    </h4>
+                    <p class="card-text">
+                        To be the leading pet care service provider, recognized for our 
+                        commitment to quality, innovation in pet health, and outstanding 
+                        customer satisfaction.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Our Values -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">Our Core Values</h2>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="text-center">
+                <i class="fas fa-heart fa-3x text-danger mb-3"></i>
+                <h5>Compassion</h5>
+                <p class="text-muted">We treat every pet with love and care as if they were our own.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="text-center">
+                <i class="fas fa-medal fa-3x text-warning mb-3"></i>
+                <h5>Excellence</h5>
+                <p class="text-muted">We strive for excellence in everything we do.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="text-center">
+                <i class="fas fa-handshake fa-3x text-info mb-3"></i>
+                <h5>Trust</h5>
+                <p class="text-muted">Building lasting relationships based on trust and transparency.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">Meet Our Team</h2>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-user-circle fa-5x text-muted mb-3"></i>
+                    <h5 class="card-title">Dr. Sarah Johnson</h5>
+                    <p class="text-muted">Lead Veterinarian</p>
+                    <p class="small">10+ years of experience in pet healthcare</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-user-circle fa-5x text-muted mb-3"></i>
+                    <h5 class="card-title">Mike Thompson</h5>
+                    <p class="text-muted">Senior Pet Groomer</p>
+                    <p class="small">Expert in all breed grooming styles</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-user-circle fa-5x text-muted mb-3"></i>
+                    <h5 class="card-title">Emily Davis</h5>
+                    <p class="text-muted">Pet Care Specialist</p>
+                    <p class="small">Passionate about animal welfare</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact CTA -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center py-5">
+                    <h3>Have Questions?</h3>
+                    <p>We'd love to hear from you. Get in touch with us today!</p>
+                    <p class="mb-0">
+                        <i class="fas fa-phone"></i> +1 234 567 890 | 
+                        <i class="fas fa-envelope"></i> info@furgroomed.com
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

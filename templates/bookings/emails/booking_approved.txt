@@ -1,0 +1,35 @@
+BOOKING APPROVED - Fur GroomMed
+================================
+
+Dear {{ user.first_name|default:user.username }},
+
+Great news! Your booking at Fur GroomMed has been approved.
+
+BOOKING DETAILS
+---------------
+Booking ID: #{{ booking.id }}
+Status: APPROVED
+Pet: {{ pet.name }} ({{ pet.get_species_display }})
+Service: {{ service.name }}
+Date: {{ booking.appointment_date|date:"l, F d, Y" }}
+Time: {{ booking.formatted_time }}
+Price: ${{ service.price }}
+
+LOCATION
+--------
+123 Pet Street, City
+Phone: +1 234 567 890
+
+IMPORTANT REMINDER
+------------------
+Please arrive 10 minutes before your appointment time.
+If you need to reschedule or cancel, please do so at least 24 hours in advance.
+
+We look forward to seeing you and {{ pet.name }}!
+
+Best regards,
+The Fur GroomMed Team
+
+---
+© {% now "Y" %} Fur GroomMed. All rights reserved.
+123 Pet Street, City | info@furgroomed.com

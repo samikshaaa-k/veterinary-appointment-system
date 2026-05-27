@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Fur GroomMed{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Admin Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+            <p class="text-muted">System overview and management</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ total_users }}</h4>
+                            <p class="mb-0">Total Users</p>
+                        </div>
+                        <i class="fas fa-users fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ total_pets }}</h4>
+                            <p class="mb-0">Total Pets</p>
+                        </div>
+                        <i class="fas fa-paw fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ total_bookings }}</h4>
+                            <p class="mb-0">Total Bookings</p>
+                        </div>
+                        <i class="fas fa-calendar-alt fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ pending_bookings }}</h4>
+                            <p class="mb-0">Pending Approval</p>
+                        </div>
+                        <i class="fas fa-clock fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1 text-white-50">Earned Revenue</h6>
+                            <h3 class="mb-0">₹{{ completed_revenue|floatformat:2 }}</h3>
+                            <small>From {{ completed_bookings }} completed booking{{ completed_bookings|pluralize }}</small>
+                        </div>
+                        <i class="fas fa-check-circle fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #17a2b8, #6f42c1);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1 text-white-50">Pending Revenue</h6>
+                            <h3 class="mb-0">₹{{ approved_revenue|floatformat:2 }}</h3>
+                            <small>From {{ approved_bookings }} approved booking{{ approved_bookings|pluralize }}</small>
+                        </div>
+                        <i class="fas fa-hourglass-half fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #fd7e14, #dc3545);">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1 text-white-50">Total Expected</h6>
+                            <h3 class="mb-0">₹{{ total_expected_revenue|floatformat:2 }}</h3>
+                            <small>Completed + Approved</small>
+                        </div>
+                        <i class="fas fa-rupee-sign fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Stats Row -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <h5>Pending</h5>
+                    <h2 class="text-warning">{{ pending_bookings }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <h5>Approved</h5>
+                    <h2 class="text-success">{{ approved_bookings }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <h5>Completed</h5>
+                    <h2 class="text-info">{{ completed_bookings }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-danger">
+                <div class="card-body text-center">
+                    <h5>Cancelled</h5>
+                    <h2 class="text-danger">{{ cancelled_bookings }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Bookings -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Recent Bookings</h5>
+                    <a href="{% url 'bookings:admin_booking_list' %}" class="btn btn-sm btn-primary">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Pet</th>
+                                    <th>Service</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in bookings %}
+                                <tr>
+                                    <td>#{{ booking.id }}</td>
+                                    <td>{{ booking.user.get_full_name|default:booking.user.username }}</td>
+                                    <td>{{ booking.pet.name }}</td>
+                                    <td>{{ booking.service.name }}</td>
+                                    <td>{{ booking.appointment_date }}</td>
+                                    <td>
+                                        <span class="badge {{ booking.get_status_badge_class }}">
+                                            {{ booking.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'bookings:admin_booking_detail' booking.pk %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if booking.status == 'PENDING' %}
+                                        <a href="{% url 'bookings:admin_booking_approve' booking.pk %}" 
+                                           class="btn btn-sm btn-success">
+                                            <i class="fas fa-check"></i>
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No bookings found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links & Recent Users -->
+        <div class="col-lg-4 mb-4">
+            <!-- Quick Links -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'bookings:admin_booking_list' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-calendar-alt text-primary"></i> Manage Bookings
+                        </a>
+                        <a href="{% url 'services:admin_service_list' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-concierge-bell text-primary"></i> Manage Services
+                        </a>
+                        <a href="{% url 'services:admin_service_add' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-plus text-success"></i> Add New Service
+                        </a>
+                        <a href="{% url 'admin:index' %}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-cog text-secondary"></i> Django Admin
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Users -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Recent Users</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for u in users|slice:":5" %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-user text-muted"></i>
+                                    {{ u.get_full_name|default:u.username }}
+                                </div>
+                                <small class="text-muted">
+                                    {{ u.date_joined|date:"M d" }}
+                                </small>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted text-center">No users yet</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Overview -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-concierge-bell"></i> Services ({{ total_services }})</h5>
+                    <a href="{% url 'services:admin_service_add' %}" class="btn btn-sm btn-success">
+                        <i class="fas fa-plus"></i> Add Service
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for service in services %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 {% if not service.is_active %}border-secondary{% endif %}">
+                                <div class="card-body">
+                                    <h6>{{ service.name }}</h6>
+                                    <p class="text-muted small mb-1">{{ service.get_category_display }}</p>
+                                    <p class="mb-0">
+                                        <strong>{{ service.formatted_price }}</strong>
+                                        {% if not service.is_active %}
+                                        <span class="badge badge-secondary">Inactive</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-center">
+                            <p class="text-muted">No services added yet.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

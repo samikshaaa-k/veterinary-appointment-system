@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Successful - Fur GroomMed{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .success-header {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        padding: 50px 30px;
+        text-align: center;
+        color: white;
+    }
+    
+    .success-icon {
+        width: 100px;
+        height: 100px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        animation: scaleIn 0.5s ease-out;
+    }
+    
+    .success-icon i {
+        font-size: 50px;
+        color: #28a745;
+    }
+    
+    @keyframes scaleIn {
+        0% { transform: scale(0); }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+    
+    .checkmark-animation {
+        animation: checkmark 0.5s ease-out 0.3s forwards;
+        opacity: 0;
+    }
+    
+    @keyframes checkmark {
+        0% { opacity: 0; transform: scale(0); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+    
+    .transaction-box {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px;
+        border-left: 4px solid #28a745;
+    }
+    
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-label {
+        color: #6c757d;
+        font-weight: 500;
+    }
+    
+    .detail-value {
+        font-weight: 600;
+        color: #343a40;
+    }
+    
+    .receipt-number {
+        font-family: 'Courier New', monospace;
+        font-size: 1.2rem;
+        color: #28a745;
+        font-weight: bold;
+    }
+    
+    .demo-notice {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+        border-radius: 10px;
+        padding: 15px;
+        border-left: 4px solid #ffc107;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card success-card">
+                <!-- Success Header -->
+                <div class="success-header">
+                    <div class="success-icon">
+                        <i class="fas fa-check checkmark-animation"></i>
+                    </div>
+                    <h1 class="display-4 mb-2">Payment Successful!</h1>
+                    <p class="lead mb-0 opacity-90">Your payment has been processed successfully</p>
+                </div>
+                
+                <!-- Payment Details -->
+                <div class="card-body p-4">
+                    <!-- Transaction Info -->
+                    <div class="transaction-box mb-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <small class="text-muted d-block">Transaction ID</small>
+                                <span class="receipt-number">{{ payment.transaction_id }}</span>
+                            </div>
+                            <div class="col-md-6 text-md-right">
+                                <small class="text-muted d-block">Amount Paid</small>
+                                <span class="h3 text-success mb-0">₹{{ payment.amount }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Demo Notice -->
+                    <div class="demo-notice mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle text-warning fa-2x mr-3"></i>
+                            <div>
+                                <strong>Demo Transaction</strong>
+                                <p class="mb-0 small">This is a simulated payment for demonstration purposes. No actual money was charged.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Details -->
+                    <h5 class="mb-3"><i class="fas fa-receipt text-primary"></i> Payment Details</h5>
+                    
+                    <div class="bg-light rounded p-3 mb-4">
+                        <div class="detail-row">
+                            <span class="detail-label">Payment Method</span>
+                            <span class="detail-value">
+                                {% if payment.payment_method == 'CARD' %}
+                                    <i class="fas fa-credit-card text-primary"></i> 
+                                    Credit Card {{ payment.masked_card_number }}
+                                {% elif payment.payment_method == 'UPI' %}
+                                    <i class="fas fa-qrcode" style="color: #5f259f;"></i> UPI
+                                {% elif payment.payment_method == 'NETBANKING' %}
+                                    <i class="fas fa-university text-info"></i> Net Banking
+                                {% elif payment.payment_method == 'WALLET' %}
+                                    <i class="fas fa-wallet text-success"></i> Digital Wallet
+                                {% elif payment.payment_method == 'CASH' %}
+                                    <i class="fas fa-money-bill-wave text-warning"></i> Cash on Arrival
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% if payment.cardholder_name %}
+                        <div class="detail-row">
+                            <span class="detail-label">Cardholder</span>
+                            <span class="detail-value">{{ payment.cardholder_name }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="detail-row">
+                            <span class="detail-label">Status</span>
+                            <span class="detail-value">
+                                {% if payment.status == 'COMPLETED' %}
+                                    <span class="badge badge-success"><i class="fas fa-check-circle"></i> Completed</span>
+                                {% elif payment.status == 'PENDING' %}
+                                    <span class="badge badge-warning"><i class="fas fa-clock"></i> Pending</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Date & Time</span>
+                            <span class="detail-value">{{ payment.payment_date|date:"F d, Y - h:i A" }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Booking Details -->
+                    <h5 class="mb-3"><i class="fas fa-calendar-check text-primary"></i> Booking Details</h5>
+                    
+                    <div class="bg-light rounded p-3 mb-4">
+                        <div class="detail-row">
+                            <span class="detail-label">Booking Reference</span>
+                            <span class="detail-value">#{{ booking.id }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Pet</span>
+                            <span class="detail-value">
+                                <i class="fas fa-paw"></i> {{ booking.pet.name }}
+                                <span class="badge badge-secondary">{{ booking.pet.get_species_display }}</span>
+                            </span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Service</span>
+                            <span class="detail-value">{{ booking.service.name }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Appointment</span>
+                            <span class="detail-value">
+                                {{ booking.appointment_date|date:"l, F d, Y" }} at {{ booking.formatted_time }}
+                            </span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Booking Status</span>
+                            <span class="detail-value">
+                                <span class="badge badge-{{ booking.get_status_badge_class }}">
+                                    {{ booking.get_status_display }}
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- What's Next -->
+                    <div class="alert alert-light border mb-4">
+                        <h5 class="alert-heading"><i class="fas fa-info-circle text-primary"></i> What's Next?</h5>
+                        <ul class="mb-0 pl-3">
+                            <li>A confirmation email will be sent to your registered email address.</li>
+                            <li>Please arrive 10 minutes before your scheduled appointment.</li>
+                            <li>Bring your booking reference number: <strong>#{{ booking.id }}</strong></li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <a href="{% url 'bookings:booking_detail' booking.id %}" class="btn btn-primary btn-block">
+                                <i class="fas fa-eye"></i> View Booking
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <a href="{% url 'bookings:payment_history' %}" class="btn btn-outline-secondary btn-block">
+                                <i class="fas fa-history"></i> Payment History
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <a href="{% url 'bookings:booking_create' %}" class="btn btn-outline-primary btn-block">
+                                <i class="fas fa-plus"></i> Book Another
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contact Info -->
+            <div class="text-center mt-4 text-muted">
+                <p>
+                    <i class="fas fa-question-circle"></i> 
+                    Have questions? Contact us at 
+                    <a href="mailto:info@furgroomed.in">info@furgroomed.in</a>
+                    or call <a href="tel:+919876543210">+91 98765 43210</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

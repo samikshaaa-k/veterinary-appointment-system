@@ -1,0 +1,31 @@
+Fur GroomMed - Booking Confirmation
+====================================
+
+Dear {{ user.first_name|default:user.username }},
+
+Thank you for booking with Fur GroomMed! Your appointment has been successfully submitted and is pending approval.
+
+BOOKING DETAILS
+---------------
+Booking ID: #{{ booking.id }}
+Status: Pending Approval
+Pet: {{ pet.name }} ({{ pet.get_species_display }})
+Service: {{ service.name }}
+Date: {{ booking.appointment_date|date:"l, F d, Y" }}
+Time: {{ booking.formatted_time }}
+Price: {{ service.formatted_price }}
+{% if booking.notes %}
+Your Notes: {{ booking.notes }}
+{% endif %}
+
+WHAT'S NEXT?
+------------
+- Our team will review your booking and confirm availability.
+- You will receive an email once your booking is approved.
+- Please arrive 10 minutes before your scheduled appointment.
+
+If you need to make any changes, please log in to your account or contact us.
+
+---
+Fur GroomMed - Professional Pet Care
+123 Pet Street, City | (555) 123-4567 | info@furgroomed.com

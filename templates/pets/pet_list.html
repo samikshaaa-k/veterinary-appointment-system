@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}My Pets - Fur GroomMed{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-paw"></i> My Pets</h1>
+        <a href="{% url 'pets:pet_add' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Pet
+        </a>
+    </div>
+
+    {% if pets %}
+    <div class="row">
+        {% for pet in pets %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-{% if pet.species == 'DOG' %}dog{% elif pet.species == 'CAT' %}cat{% else %}paw{% endif %} fa-4x text-primary"></i>
+                    </div>
+                    <h5 class="card-title text-center">{{ pet.name }}</h5>
+                    <p class="text-muted text-center">{{ pet.get_species_display }}</p>
+                    <ul class="list-unstyled">
+                        <li><strong>Breed:</strong> {{ pet.breed }}</li>
+                        <li><strong>Age:</strong> {{ pet.age }} years</li>
+                        {% if pet.weight %}<li><strong>Weight:</strong> {{ pet.weight }} kg</li>{% endif %}
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <div class="btn-group w-100">
+                        <a href="{% url 'pets:pet_detail' pet.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{% url 'pets:pet_edit' pet.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'pets:pet_delete' pet.pk %}" class="btn btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-paw fa-5x text-muted mb-4"></i>
+        <h3>No Pets Yet</h3>
+        <p class="text-muted">Add your first pet to get started with booking appointments.</p>
+        <a href="{% url 'pets:pet_add' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-plus"></i> Add Your First Pet
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Booking Confirmed - Fur GroomMed{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Success Card -->
+            <div class="card border-0 shadow-lg">
+                <div class="card-body text-center py-5">
+                    <!-- Success Icon -->
+                    <div class="success-animation mb-4">
+                        <div class="checkmark-circle">
+                            <i class="fas fa-check-circle fa-5x text-success"></i>
+                        </div>
+                    </div>
+                    
+                    <h1 class="display-4 text-success mb-3">Booking Confirmed!</h1>
+                    <p class="lead text-muted mb-4">
+                        Your appointment has been successfully booked and is pending approval.
+                    </p>
+                    
+                    <!-- Booking Reference -->
+                    <div class="alert alert-light border mb-4">
+                        <h5 class="mb-0">
+                            <i class="fas fa-hashtag text-primary"></i> 
+                            Booking Reference: <strong class="text-primary">#{{ booking.id }}</strong>
+                        </h5>
+                    </div>
+                </div>
+                
+                <!-- Booking Details -->
+                <div class="card-body bg-light">
+                    <h4 class="mb-4"><i class="fas fa-clipboard-list text-primary"></i> Booking Details</h4>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Pet</small>
+                                <strong><i class="fas fa-paw"></i> {{ booking.pet.name }}</strong>
+                                <span class="badge badge-secondary">{{ booking.pet.get_species_display }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Service</small>
+                                <strong><i class="fas fa-concierge-bell"></i> {{ booking.service.name }}</strong>
+                                <span class="badge badge-info">{{ booking.service.get_category_display }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            {% if booking.preferred_staff %}
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Preferred Staff</small>
+                                <strong>
+                                    <i class="fas fa-user-md"></i> 
+                                    {{ booking.preferred_staff.get_full_name }}
+                                </strong>
+                                <span class="badge badge-secondary">{{ booking.preferred_staff.get_role_display }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Date & Time</small>
+                                <strong>
+                                    <i class="fas fa-calendar-alt"></i> 
+                                    {{ booking.appointment_date|date:"l, F d, Y" }}
+                                </strong>
+                                <br>
+                                <strong>
+                                    <i class="fas fa-clock"></i> 
+                                    {{ booking.formatted_time }}
+                                </strong>
+                            </div>
+                            <div class="mb-3">
+                                <small class="text-muted d-block">Price</small>
+                                <strong class="text-success h5">
+                                    <i class="fas fa-tag"></i> ₹{{ booking.service.price }}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if booking.is_recurring %}
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <div class="alert alert-info mb-0">
+                                <i class="fas fa-redo"></i>
+                                <strong>Recurring Appointment:</strong> {{ booking.get_recurring_frequency_display }}
+                                {% if booking.get_next_date %}
+                                — Next appointment will be auto-scheduled for {{ booking.get_next_date|date:"F d, Y" }} once this one is completed.
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Status Badge -->
+                    <div class="text-center mt-3">
+                        <span class="badge badge-warning badge-lg px-4 py-2">
+                            <i class="fas fa-hourglass-half"></i> Status: PENDING APPROVAL
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Payment Section -->
+                <div class="card-body bg-success text-white">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h4 class="mb-2"><i class="fas fa-credit-card"></i> Complete Your Payment</h4>
+                            <p class="mb-0">
+                                Secure your appointment by completing the payment now.
+                                Demo test cards are available for testing.
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                            <a href="{% url 'bookings:payment_page' booking.id %}" class="btn btn-light btn-lg">
+                                <i class="fas fa-lock"></i> Pay ₹{{ booking.service.price }} Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- What's Next -->
+                <div class="card-body">
+                    <h5 class="mb-3"><i class="fas fa-info-circle text-primary"></i> What's Next?</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-credit-card text-success"></i> 
+                            <strong>Complete your payment</strong> to confirm your booking.
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-envelope text-success"></i> 
+                            You will receive a confirmation email after payment.
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-user-check text-success"></i> 
+                            Your booking will be automatically approved upon payment.
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-map-marker-alt text-success"></i> 
+                            Please arrive 10 minutes before your appointment.
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="card-footer bg-white text-center py-4">
+                    <a href="{% url 'bookings:payment_page' booking.id %}" class="btn btn-success btn-lg mr-2">
+                        <i class="fas fa-credit-card"></i> Proceed to Payment
+                    </a>
+                    <a href="{% url 'bookings:booking_detail' booking.id %}" class="btn btn-primary btn-lg mr-2">
+                        <i class="fas fa-eye"></i> View Booking
+                    </a>
+                    <a href="{% url 'bookings:booking_list' %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-list"></i> My Bookings
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Contact Info -->
+            <div class="text-center mt-4 text-muted">
+                <p>
+                    <i class="fas fa-question-circle"></i> 
+                    Have questions? Contact us at 
+                    <a href="mailto:info@furgroomed.in">info@furgroomed.in</a> 
+                    or call <a href="tel:+919876543210">+91 98765 43210</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .success-animation {
+        animation: bounceIn 0.8s ease-out;
+    }
+    
+    @keyframes bounceIn {
+        0% { transform: scale(0); opacity: 0; }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .checkmark-circle {
+        display: inline-block;
+        padding: 20px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    }
+    
+    .badge-lg {
+        font-size: 1rem;
+        padding: 0.75em 1.5em;
+    }
+</style>
+{% endblock %}

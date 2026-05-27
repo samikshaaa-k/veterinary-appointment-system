@@ -1,0 +1,517 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment - Fur GroomMed{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    
+    .demo-card-item {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        padding: 15px 20px;
+        color: white;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-bottom: 10px;
+    }
+    
+    .demo-card-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .demo-card-item.visa {
+        background: linear-gradient(135deg, #1a1f71 0%, #4361ee 100%);
+    }
+    
+    .demo-card-item.mastercard {
+        background: linear-gradient(135deg, #eb001b 0%, #f79e1b 100%);
+    }
+    
+    .demo-card-item.amex {
+        background: linear-gradient(135deg, #006fcf 0%, #00a1e4 100%);
+    }
+    
+    .card-number-display {
+        font-family: 'Courier New', monospace;
+        font-size: 1.1rem;
+        letter-spacing: 2px;
+    }
+    
+    .payment-method-card {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .payment-method-card:hover {
+        border-color: #007bff;
+        background-color: #f8f9ff;
+    }
+    
+    .payment-method-card.active {
+        border-color: #007bff;
+        background-color: #e7f1ff;
+    }
+    
+    .payment-method-card input[type="radio"] {
+        display: none;
+    }
+    
+    .card-fields, .upi-fields, .netbanking-fields, .wallet-fields, .cash-fields {
+        display: none;
+    }
+    
+    .card-fields.active, .upi-fields.active, .netbanking-fields.active, .wallet-fields.active, .cash-fields.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .order-summary {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 15px;
+        padding: 25px;
+    }
+    
+    .demo-badge {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+    
+    .secure-badge {
+        background: #28a745;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 15px;
+        font-size: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Payment Form -->
+        <div class="col-lg-7 mb-4">
+            <div class="card payment-card">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="fas fa-credit-card"></i> Payment Details
+                        <span class="demo-badge float-right">DEMO MODE</span>
+                    </h4>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Demo Test Cards Info -->
+                    <div class="alert alert-info mb-4">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-info-circle"></i> Demo Test Cards
+                        </h5>
+                        <p class="mb-2">Use any of these test cards for 100% successful payment:</p>
+                        <div class="row">
+                            {% for card in demo_cards %}
+                            <div class="col-md-4 mb-2">
+                                <div class="demo-card-item {{ card.type|lower }}" onclick="fillCard('{{ card.number }}')">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="{{ card.icon }} fa-2x mr-2"></i>
+                                        <span class="font-weight-bold">{{ card.type }}</span>
+                                    </div>
+                                    <div class="card-number-display">{{ card.number }}</div>
+                                    <small class="d-block mt-1 opacity-75">Click to use</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <small class="text-muted mt-2 d-block">
+                            <i class="fas fa-lightbulb"></i> Use any future expiry date and any 3-4 digit CVV
+                        </small>
+                    </div>
+                    
+                    <form method="post" id="paymentForm">
+                        {% csrf_token %}
+                        
+                        <!-- Payment Method Selection -->
+                        <h5 class="mb-3"><i class="fas fa-wallet"></i> Select Payment Method</h5>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="payment-method-card active" for="method_card">
+                                    <input type="radio" name="payment_method" id="method_card" value="CARD" checked>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-credit-card fa-2x text-primary mr-3"></i>
+                                        <div>
+                                            <strong>Credit/Debit Card</strong>
+                                            <small class="d-block text-muted">Visa, Mastercard, RuPay</small>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="payment-method-card" for="method_upi">
+                                    <input type="radio" name="payment_method" id="method_upi" value="UPI">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-qrcode fa-2x text-purple mr-3" style="color: #5f259f;"></i>
+                                        <div>
+                                            <strong>UPI</strong>
+                                            <small class="d-block text-muted">GPay, PhonePe, Paytm</small>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="payment-method-card" for="method_netbanking">
+                                    <input type="radio" name="payment_method" id="method_netbanking" value="NETBANKING">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-university fa-2x text-info mr-3"></i>
+                                        <div>
+                                            <strong>Net Banking</strong>
+                                            <small class="d-block text-muted">All Indian Banks</small>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="payment-method-card" for="method_wallet">
+                                    <input type="radio" name="payment_method" id="method_wallet" value="WALLET">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-wallet fa-2x text-success mr-3"></i>
+                                        <div>
+                                            <strong>Digital Wallet</strong>
+                                            <small class="d-block text-muted">Paytm, PhonePe, Amazon</small>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="payment-method-card" for="method_cash">
+                                    <input type="radio" name="payment_method" id="method_cash" value="CASH">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-money-bill-wave fa-2x text-warning mr-3"></i>
+                                        <div>
+                                            <strong>Cash on Arrival</strong>
+                                            <small class="d-block text-muted">Pay at location</small>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Card Payment Fields -->
+                        <div class="card-fields active" id="cardFields">
+                            <h5 class="mb-3"><i class="fas fa-lock"></i> Card Information</h5>
+                            
+                            <div class="form-group">
+                                <label for="cardholder_name">Cardholder Name</label>
+                                <input type="text" class="form-control" id="cardholder_name" name="cardholder_name" 
+                                       placeholder="John Doe" value="{{ request.user.get_full_name }}">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="card_number">Card Number</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="card_number" name="card_number" 
+                                           placeholder="4242 4242 4242 4242" maxlength="19">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" id="card-brand">
+                                            <i class="far fa-credit-card"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="expiry_month">Month</label>
+                                        <select class="form-control" id="expiry_month" name="expiry_month">
+                                            {% for i in "01,02,03,04,05,06,07,08,09,10,11,12"|make_list %}
+                                            {% endfor %}
+                                            <option value="01">01</option>
+                                            <option value="02">02</option>
+                                            <option value="03">03</option>
+                                            <option value="04">04</option>
+                                            <option value="05">05</option>
+                                            <option value="06">06</option>
+                                            <option value="07">07</option>
+                                            <option value="08">08</option>
+                                            <option value="09">09</option>
+                                            <option value="10">10</option>
+                                            <option value="11">11</option>
+                                            <option value="12" selected>12</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="expiry_year">Year</label>
+                                        <select class="form-control" id="expiry_year" name="expiry_year">
+                                            <option value="2026" selected>2026</option>
+                                            <option value="2027">2027</option>
+                                            <option value="2028">2028</option>
+                                            <option value="2029">2029</option>
+                                            <option value="2030">2030</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="cvv">CVV</label>
+                                        <input type="text" class="form-control" id="cvv" name="cvv" 
+                                               placeholder="123" maxlength="4">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- UPI Fields -->
+                        <div class="upi-fields" id="upiFields">
+                            <h5 class="mb-3"><i class="fas fa-qrcode" style="color: #5f259f;"></i> UPI Payment</h5>
+                            <div class="form-group">
+                                <label for="upi_id">UPI ID</label>
+                                <input type="text" class="form-control" id="upi_id" name="upi_id" 
+                                       placeholder="yourname@upi or mobilenumber@upi">
+                            </div>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> <strong>Demo Mode:</strong> Enter any UPI ID (e.g., demo@upi, test@paytm, user@gpay)
+                            </div>
+                            <div class="row text-center mt-3">
+                                <div class="col-3"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/100px-UPI-Logo-vector.svg.png" alt="UPI" class="img-fluid" style="max-height: 30px;"></div>
+                                <div class="col-3"><i class="fab fa-google-pay fa-2x text-primary"></i></div>
+                                <div class="col-3"><span style="color: #5f259f; font-weight: bold;">PhonePe</span></div>
+                                <div class="col-3"><span style="color: #00BAF2; font-weight: bold;">Paytm</span></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Net Banking Fields -->
+                        <div class="netbanking-fields" id="netbankingFields">
+                            <h5 class="mb-3"><i class="fas fa-university"></i> Net Banking</h5>
+                            <div class="form-group">
+                                <label for="bank_name">Select Your Bank</label>
+                                <select class="form-control" id="bank_name" name="bank_name">
+                                    <option value="">-- Select Bank --</option>
+                                    <option value="SBI">State Bank of India</option>
+                                    <option value="HDFC">HDFC Bank</option>
+                                    <option value="ICICI">ICICI Bank</option>
+                                    <option value="AXIS">Axis Bank</option>
+                                    <option value="KOTAK">Kotak Mahindra Bank</option>
+                                    <option value="PNB">Punjab National Bank</option>
+                                    <option value="BOB">Bank of Baroda</option>
+                                    <option value="OTHER">Other Bank</option>
+                                </select>
+                            </div>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> <strong>Demo Mode:</strong> Select any bank to proceed.
+                            </div>
+                        </div>
+                        
+                        <!-- Wallet Fields -->
+                        <div class="wallet-fields" id="walletFields">
+                            <h5 class="mb-3"><i class="fas fa-wallet"></i> Digital Wallet</h5>
+                            <div class="form-group">
+                                <label for="wallet_type">Select Wallet</label>
+                                <select class="form-control" id="wallet_type" name="wallet_type">
+                                    <option value="">-- Select Wallet --</option>
+                                    <option value="PAYTM">Paytm</option>
+                                    <option value="PHONEPE">PhonePe</option>
+                                    <option value="GPAY">Google Pay</option>
+                                    <option value="AMAZONPAY">Amazon Pay</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="wallet_phone">Mobile Number</label>
+                                <input type="text" class="form-control" id="wallet_phone" name="wallet_phone" 
+                                       placeholder="+91 98765 43210">
+                            </div>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> <strong>Demo Mode:</strong> Any wallet and phone number will work.
+                            </div>
+                        </div>
+                        
+                        <!-- Cash Fields -->
+                        <div class="cash-fields" id="cashFields">
+                        <div class="alert alert-warning">
+                                <h5><i class="fas fa-money-bill-wave"></i> Cash on Arrival</h5>
+                                <p class="mb-0">
+                                    You will pay <strong>₹{{ amount }}</strong> when you arrive for your appointment.
+                                    Please bring the exact amount if possible.
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <button type="submit" class="btn btn-success btn-lg btn-block" id="payBtn">
+                            <i class="fas fa-lock"></i> Pay ₹{{ amount }} Now
+                        </button>
+                        
+                        <div class="text-center mt-3">
+                            <span class="secure-badge">
+                                <i class="fas fa-shield-alt"></i> Secure Demo Payment
+                            </span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Order Summary -->
+        <div class="col-lg-5">
+            <div class="order-summary">
+                <h4 class="mb-4"><i class="fas fa-receipt"></i> Order Summary</h4>
+                
+                <div class="bg-white rounded p-3 mb-3">
+                    <h6 class="text-muted mb-2">Booking Details</h6>
+                    <p class="mb-1">
+                        <strong>Reference:</strong> #{{ booking.id }}
+                    </p>
+                    <p class="mb-1">
+                        <i class="fas fa-paw text-primary"></i> {{ booking.pet.name }}
+                        <span class="badge badge-secondary">{{ booking.pet.get_species_display }}</span>
+                    </p>
+                    <p class="mb-1">
+                        <i class="fas fa-concierge-bell text-primary"></i> {{ booking.service.name }}
+                    </p>
+                    <p class="mb-1">
+                        <i class="fas fa-calendar-alt text-primary"></i> 
+                        {{ booking.appointment_date|date:"l, F d, Y" }}
+                    </p>
+                    <p class="mb-0">
+                        <i class="fas fa-clock text-primary"></i> 
+                        {{ booking.formatted_time }}
+                    </p>
+                </div>
+                
+                <div class="bg-white rounded p-3 mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Service Price</span>
+                        <strong>₹{{ booking.service.price }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 text-muted">
+                        <span>Tax (GST Inclusive)</span>
+                        <span>₹0.00</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <strong class="h5">Total</strong>
+                        <strong class="h5 text-success">₹{{ booking.service.price }}</strong>
+                    </div>
+                </div>
+                
+                <a href="{% url 'bookings:booking_detail' booking.id %}" class="btn btn-outline-secondary btn-block">
+                    <i class="fas fa-arrow-left"></i> Back to Booking
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Fill card number when demo card is clicked
+    function fillCard(cardNumber) {
+        document.getElementById('card_number').value = cardNumber;
+        document.getElementById('cvv').value = '123';
+        updateCardBrand(cardNumber.replace(/ /g, ''));
+    }
+    
+    // Update card brand icon based on card number
+    function updateCardBrand(cardNumber) {
+        const brandSpan = document.getElementById('card-brand');
+        let icon = '<i class="far fa-credit-card"></i>';
+        
+        if (cardNumber.startsWith('4')) {
+            icon = '<i class="fab fa-cc-visa text-primary"></i>';
+        } else if (cardNumber.startsWith('5')) {
+            icon = '<i class="fab fa-cc-mastercard text-danger"></i>';
+        } else if (cardNumber.startsWith('3')) {
+            icon = '<i class="fab fa-cc-amex text-info"></i>';
+        }
+        
+        brandSpan.innerHTML = icon;
+    }
+    
+    // Format card number with spaces
+    document.getElementById('card_number').addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\s/g, '').replace(/[^0-9]/g, '');
+        let formatted = '';
+        
+        for (let i = 0; i < value.length; i++) {
+            if (i > 0 && i % 4 === 0) {
+                formatted += ' ';
+            }
+            formatted += value[i];
+        }
+        
+        e.target.value = formatted;
+        updateCardBrand(value);
+    });
+    
+    // Payment method switching
+    const methodCards = document.querySelectorAll('.payment-method-card');
+    const cardFields = document.getElementById('cardFields');
+    const upiFields = document.getElementById('upiFields');
+    const netbankingFields = document.getElementById('netbankingFields');
+    const walletFields = document.getElementById('walletFields');
+    const cashFields = document.getElementById('cashFields');
+    const payBtn = document.getElementById('payBtn');
+    
+    methodCards.forEach(card => {
+        card.addEventListener('click', function() {
+            // Update active state
+            methodCards.forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Show/hide relevant fields
+            const method = this.querySelector('input').value;
+            cardFields.classList.remove('active');
+            upiFields.classList.remove('active');
+            netbankingFields.classList.remove('active');
+            walletFields.classList.remove('active');
+            cashFields.classList.remove('active');
+            
+            if (method === 'CARD') {
+                cardFields.classList.add('active');
+                payBtn.innerHTML = '<i class="fas fa-lock"></i> Pay ₹{{ amount }} Now';
+            } else if (method === 'UPI') {
+                upiFields.classList.add('active');
+                payBtn.innerHTML = '<i class="fas fa-qrcode"></i> Pay with UPI';
+            } else if (method === 'NETBANKING') {
+                netbankingFields.classList.add('active');
+                payBtn.innerHTML = '<i class="fas fa-university"></i> Pay via Net Banking';
+            } else if (method === 'WALLET') {
+                walletFields.classList.add('active');
+                payBtn.innerHTML = '<i class="fas fa-wallet"></i> Pay with Wallet';
+            } else if (method === 'CASH') {
+                cashFields.classList.add('active');
+                payBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Cash Payment';
+            }
+        });
+    });
+    
+    // Form submission loading state
+    document.getElementById('paymentForm').addEventListener('submit', function() {
+        const btn = document.getElementById('payBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+    });
+</script>
+{% endblock %}

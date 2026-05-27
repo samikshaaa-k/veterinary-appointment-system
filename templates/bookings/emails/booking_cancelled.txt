@@ -1,0 +1,32 @@
+BOOKING CANCELLED - Fur GroomMed
+=================================
+
+Dear {{ user.first_name|default:user.username }},
+
+{% if cancelled_by == 'admin' %}
+Your booking at Fur GroomMed has been cancelled by our team. We apologize for any inconvenience this may cause.
+{% else %}
+Your booking at Fur GroomMed has been successfully cancelled as per your request.
+{% endif %}
+
+CANCELLED BOOKING DETAILS
+-------------------------
+Booking ID: #{{ booking.id }}
+Status: CANCELLED
+Pet: {{ pet.name }}
+Service: {{ service.name }}
+Original Date: {{ booking.appointment_date|date:"l, F d, Y" }}
+Original Time: {{ booking.formatted_time }}
+
+BOOK AGAIN?
+-----------
+We'd love to see you and {{ pet.name }}! Feel free to make a new booking at your convenience.
+
+If you have any questions or concerns, please don't hesitate to contact us.
+
+Best regards,
+The Fur GroomMed Team
+
+---
+© {% now "Y" %} Fur GroomMed. All rights reserved.
+123 Pet Street, City | info@furgroomed.com | +1 234 567 890

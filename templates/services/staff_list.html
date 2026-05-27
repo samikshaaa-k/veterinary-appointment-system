@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Our Team - Fur GroomMed{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="text-center mb-5">
+        <h1><i class="fas fa-users"></i> Meet Our Team</h1>
+        <p class="lead text-muted">Dedicated professionals committed to your pet's health and happiness</p>
+    </div>
+
+    <!-- Veterinarians Section -->
+    <section class="mb-5">
+        <h2 class="mb-4"><i class="fas fa-user-md text-primary"></i> Our Veterinarians</h2>
+        {% if veterinarians %}
+        <div class="row">
+            {% for staff in veterinarians %}
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                {% if staff.photo %}
+                                <img src="{{ staff.photo.url }}" alt="{{ staff.get_full_name }}" class="rounded-circle img-fluid mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                                {% else %}
+                                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 150px; height: 150px;">
+                                    <i class="fas fa-user-md fa-4x text-white"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <h4 class="card-title">{{ staff.get_full_name }}</h4>
+                                <p class="text-primary mb-1">
+                                    <i class="fas fa-stethoscope"></i> {{ staff.get_specialization_display }}
+                                </p>
+                                <p class="text-muted small mb-2">
+                                    <i class="fas fa-graduation-cap"></i> {{ staff.qualification }}
+                                </p>
+                                <p class="text-muted small mb-2">
+                                    <i class="fas fa-briefcase"></i> {{ staff.experience_years }} years experience
+                                </p>
+                                <p class="card-text">{{ staff.bio|truncatewords:30 }}</p>
+                                <a href="{% url 'services:staff_detail' staff.pk %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-info-circle"></i> View Profile
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">No veterinarians available at the moment.</div>
+        {% endif %}
+    </section>
+
+    <!-- Groomers Section -->
+    <section class="mb-5">
+        <h2 class="mb-4"><i class="fas fa-cut text-primary"></i> Our Professional Groomers</h2>
+        {% if groomers %}
+        <div class="row">
+            {% for staff in groomers %}
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                {% if staff.photo %}
+                                <img src="{{ staff.photo.url }}" alt="{{ staff.get_full_name }}" class="rounded-circle img-fluid mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                                {% else %}
+                                <div class="rounded-circle bg-success d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 150px; height: 150px;">
+                                    <i class="fas fa-cut fa-4x text-white"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <h4 class="card-title">{{ staff.get_full_name }}</h4>
+                                <p class="text-success mb-1">
+                                    <i class="fas fa-award"></i> {{ staff.get_specialization_display }}
+                                </p>
+                                <p class="text-muted small mb-2">
+                                    <i class="fas fa-certificate"></i> {{ staff.qualification }}
+                                </p>
+                                <p class="text-muted small mb-2">
+                                    <i class="fas fa-briefcase"></i> {{ staff.experience_years }} years experience
+                                </p>
+                                <p class="card-text">{{ staff.bio|truncatewords:30 }}</p>
+                                <a href="{% url 'services:staff_detail' staff.pk %}" class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-info-circle"></i> View Profile
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">No groomers available at the moment.</div>
+        {% endif %}
+    </section>
+
+    <!-- Veterinary Assistants Section -->
+    {% if assistants %}
+    <section class="mb-5">
+        <h2 class="mb-4"><i class="fas fa-hands-helping text-primary"></i> Veterinary Assistants</h2>
+        <div class="row">
+            {% for staff in assistants %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        {% if staff.photo %}
+                        <img src="{{ staff.photo.url }}" alt="{{ staff.get_full_name }}" class="rounded-circle img-fluid mb-3" style="width: 120px; height: 120px; object-fit: cover;">
+                        {% else %}
+                        <div class="rounded-circle bg-info d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 120px; height: 120px;">
+                            <i class="fas fa-user-nurse fa-3x text-white"></i>
+                        </div>
+                        {% endif %}
+                        <h5 class="card-title">{{ staff.get_full_name }}</h5>
+                        <p class="text-info mb-1">{{ staff.qualification }}</p>
+                        <p class="text-muted small">{{ staff.experience_years }} years experience</p>
+                        <a href="{% url 'services:staff_detail' staff.pk %}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-info-circle"></i> View Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- CTA Section -->
+    <div class="card bg-primary text-white">
+        <div class="card-body text-center py-4">
+            <h4>Ready to Book an Appointment?</h4>
+            <p>Our team is ready to provide the best care for your beloved pets.</p>
+            {% if user.is_authenticated %}
+            <a href="{% url 'bookings:booking_create' %}" class="btn btn-light">
+                <i class="fas fa-calendar-plus"></i> Book Now
+            </a>
+            {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-light mr-2">
+                <i class="fas fa-user-plus"></i> Sign Up
+            </a>
+            <a href="{% url 'services:service_list' %}" class="btn btn-outline-light">
+                <i class="fas fa-concierge-bell"></i> View Services
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

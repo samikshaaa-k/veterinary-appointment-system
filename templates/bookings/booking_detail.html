@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking #{{ booking.id }} - Fur GroomMed{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4><i class="fas fa-calendar-check"></i> Booking #{{ booking.id }}</h4>
+                        <span class="badge {{ booking.get_status_badge_class }} badge-lg">
+                            {{ booking.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="text-primary">Pet Details</h5>
+                            <p>
+                                <strong>Name:</strong> {{ booking.pet.name }}<br>
+                                <strong>Breed:</strong> {{ booking.pet.breed }}<br>
+                                <strong>Species:</strong> {{ booking.pet.get_species_display }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-primary">Service Details</h5>
+                            <p>
+                                <strong>Service:</strong> {{ booking.service.name }}<br>
+                                <strong>Category:</strong> {{ booking.service.get_category_display }}<br>
+                                <strong>Price:</strong> {{ booking.service.formatted_price }}
+                                {% if booking.preferred_staff %}<br>
+                                <strong>Preferred Staff:</strong> {{ booking.preferred_staff.get_full_name }}
+                                ({{ booking.preferred_staff.get_role_display }})
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="text-primary">Appointment</h5>
+                            <p>
+                                <strong>Date:</strong> {{ booking.appointment_date|date:"F d, Y" }}<br>
+                                <strong>Time:</strong> {{ booking.formatted_time }}<br>
+                                <strong>Duration:</strong> {{ booking.service.formatted_duration }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-primary">Booking Info</h5>
+                            <p>
+                                <strong>Created:</strong> {{ booking.created_at|date:"F d, Y H:i" }}<br>
+                                <strong>Last Updated:</strong> {{ booking.updated_at|date:"F d, Y H:i" }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if booking.is_recurring %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h5 class="text-primary"><i class="fas fa-redo"></i> Recurring Appointment</h5>
+                            <p>
+                                <strong>Frequency:</strong> {{ booking.get_recurring_frequency_display }}
+                                {% if booking.get_next_date %}
+                                <br><strong>Next Appointment:</strong> {{ booking.get_next_date|date:"F d, Y" }}
+                                {% endif %}
+                            </p>
+                            {% if booking.parent_booking %}
+                            <p>
+                                <small class="text-muted">
+                                    Part of recurring series started from 
+                                    <a href="{% url 'bookings:booking_detail' booking.parent_booking.pk %}">
+                                        Booking #{{ booking.parent_booking.id }}
+                                    </a>
+                                </small>
+                            </p>
+                            {% endif %}
+                            {% if booking.recurring_children.exists %}
+                            <p>
+                                <small class="text-muted">
+                                    Upcoming in series:
+                                    {% for child in booking.recurring_children.all %}
+                                        <a href="{% url 'bookings:booking_detail' child.pk %}">#{{ child.id }}</a>{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </small>
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if booking.notes %}
+                    <hr>
+                    <h5 class="text-primary">Your Notes</h5>
+                    <p>{{ booking.notes }}</p>
+                    {% endif %}
+                </div>
+                
+                <!-- Payment Section -->
+                {% if not booking.payment or not booking.payment.is_successful %}
+                <div class="card-body bg-light border-top">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="mb-1"><i class="fas fa-credit-card text-success"></i> Payment Required</h5>
+                            <p class="text-muted mb-0">Complete your payment to confirm this booking.</p>
+                        </div>
+                        <div class="col-md-4 text-md-right mt-2 mt-md-0">
+                            <a href="{% url 'bookings:payment_page' booking.id %}" class="btn btn-success">
+                                <i class="fas fa-lock"></i> Pay ₹{{ booking.service.price }} Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="card-body bg-success text-white border-top">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="mb-1"><i class="fas fa-check-circle"></i> Payment Completed</h5>
+                            <p class="mb-0">Transaction ID: {{ booking.payment.transaction_id }}</p>
+                        </div>
+                        <div class="col-md-4 text-md-right">
+                            <span class="h4">₹{{ booking.payment.amount }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="card-footer">
+                    <a href="{% url 'bookings:booking_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Bookings
+                    </a>
+                    {% if booking.can_be_cancelled %}
+                    <a href="{% url 'bookings:booking_cancel' booking.pk %}" class="btn btn-danger">
+                        <i class="fas fa-times"></i> Cancel Booking
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

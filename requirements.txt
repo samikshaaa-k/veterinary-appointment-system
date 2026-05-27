@@ -1,0 +1,16 @@
+# Fur GroomMed - Requirements
+# Compatible with Python 3.11+
+
+Django>=5.1
+pytz
+whitenoise
+gunicorn
+python-decouple
+Pillow
+
+# Database
+dj-database-url
+psycopg2-binary
+
+# Rate limiting
+django-ratelimit

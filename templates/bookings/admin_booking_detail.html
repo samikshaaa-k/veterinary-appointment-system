@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking #{{ booking.id }} - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4>Booking #{{ booking.id }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Customer</h5>
+                            <p>
+                                {{ booking.user.get_full_name|default:booking.user.username }}<br>
+                                <small class="text-muted">{{ booking.user.email }}</small>
+                            </p>
+                            <h5>Pet</h5>
+                            <p>
+                                {{ booking.pet.name }} ({{ booking.pet.get_species_display }})<br>
+                                <small class="text-muted">{{ booking.pet.breed }}, {{ booking.pet.age }} years</small>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Service</h5>
+                            <p>
+                                {{ booking.service.name }}<br>
+                                <small class="text-muted">{{ booking.service.formatted_price }} - {{ booking.service.formatted_duration }}</small>
+                            </p>
+                            <h5>Appointment</h5>
+                            <p>
+                                {{ booking.appointment_date|date:"F d, Y" }}<br>
+                                {{ booking.formatted_time }}
+                            </p>
+                        </div>
+                    </div>
+                    {% if booking.notes %}
+                    <hr>
+                    <h5>Customer Notes</h5>
+                    <p>{{ booking.notes }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Update Status</h5>
+                </div>
+                <div class="card-body">
+                    <p>Current Status: 
+                        <span class="badge {{ booking.get_status_badge_class }}">{{ booking.get_status_display }}</span>
+                    </p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label>Status</label>
+                            {{ form.status }}
+                        </div>
+                        <div class="form-group">
+                            <label>Admin Notes</label>
+                            {{ form.admin_notes }}
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <a href="{% url 'bookings:admin_booking_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+</div>
+{% endblock %}

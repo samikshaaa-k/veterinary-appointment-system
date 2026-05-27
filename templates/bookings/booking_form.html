@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Fur GroomMed{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-calendar-plus"></i> {{ title }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors.0 }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="form-group">
+                            <label for="id_pet">Select Pet *</label>
+                            {{ form.pet }}
+                            {% if form.pet.errors %}
+                                <small class="text-danger">{{ form.pet.errors.0 }}</small>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Don't see your pet? <a href="{% url 'pets:pet_add' %}">Add a new pet</a>
+                            </small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_service">Select Service *</label>
+                            {{ form.service }}
+                            {% if form.service.errors %}
+                                <small class="text-danger">{{ form.service.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_preferred_staff">Preferred Doctor / Groomer</label>
+                            {{ form.preferred_staff }}
+                            {% if form.preferred_staff.errors %}
+                                <small class="text-danger">{{ form.preferred_staff.errors.0 }}</small>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Optional — select your preferred professional, or leave as "No preference".
+                            </small>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="id_appointment_date">Date *</label>
+                                    {{ form.appointment_date }}
+                                    {% if form.appointment_date.errors %}
+                                        <small class="text-danger">{{ form.appointment_date.errors.0 }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="id_appointment_time">Time *</label>
+                                    {{ form.appointment_time }}
+                                    {% if form.appointment_time.errors %}
+                                        <small class="text-danger">{{ form.appointment_time.errors.0 }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_recurring_frequency">Repeat Appointment</label>
+                            {{ form.recurring_frequency }}
+                            {% if form.recurring_frequency.errors %}
+                                <small class="text-danger">{{ form.recurring_frequency.errors.0 }}</small>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Set up a recurring schedule. The next appointment will be auto-created when this one is completed.
+                            </small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_notes">Special Requests / Notes</label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}
+                                <small class="text-danger">{{ form.notes.errors.0 }}</small>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> Your booking will be marked as "Pending" and will be confirmed by our team.
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check"></i> Confirm Booking
+                            </button>
+                            <a href="{% url 'accounts:dashboard' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

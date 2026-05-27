@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ pet.name }} - Fur GroomMed{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4><i class="fas fa-paw"></i> {{ pet.name }}</h4>
+                        <div>
+                            <a href="{% url 'pets:pet_edit' pet.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{% url 'pets:pet_delete' pet.pk %}" class="btn btn-sm btn-outline-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-{% if pet.species == 'DOG' %}dog{% elif pet.species == 'CAT' %}cat{% else %}paw{% endif %} fa-5x text-primary"></i>
+                    </div>
+                    
+                    <table class="table">
+                        <tr>
+                            <th width="30%">Species</th>
+                            <td>{{ pet.get_species_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>Breed</th>
+                            <td>{{ pet.breed }}</td>
+                        </tr>
+                        <tr>
+                            <th>Age</th>
+                            <td>{{ pet.age }} years</td>
+                        </tr>
+                        {% if pet.weight %}
+                        <tr>
+                            <th>Weight</th>
+                            <td>{{ pet.weight }} kg</td>
+                        </tr>
+                        {% endif %}
+                        {% if pet.notes %}
+                        <tr>
+                            <th>Notes</th>
+                            <td>{{ pet.notes }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Added On</th>
+                            <td>{{ pet.created_at|date:"F d, Y" }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'pets:pet_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Pets
+                    </a>
+                    <a href="{% url 'bookings:booking_create' %}" class="btn btn-primary">
+                        <i class="fas fa-calendar-plus"></i> Book Appointment for {{ pet.name }}
+                    </a>
+                </div>
+            </div>
+
+            <!-- Medical / Grooming History Timeline -->
+            <div class="card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-notes-medical"></i> Care History</h5>
+                    {% if user.is_staff %}
+                    <a href="{% url 'pets:add_medical_record' pet.pk %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Add Record
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if medical_records %}
+                    <div class="timeline">
+                        {% for record in medical_records %}
+                        <div class="media mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+                            <div class="mr-3 text-center" style="min-width: 50px;">
+                                <i class="fas {{ record.get_icon_class }} fa-2x text-primary"></i>
+                                <br>
+                                <small class="text-muted">{{ record.date|date:"M d" }}</small>
+                            </div>
+                            <div class="media-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">
+                                            {{ record.title }}
+                                            <span class="badge {{ record.get_badge_class }} ml-1">{{ record.get_record_type_display }}</span>
+                                        </h6>
+                                        <small class="text-muted">{{ record.date|date:"F d, Y" }}</small>
+                                        {% if record.booking %}
+                                        <small class="text-muted"> &middot; Booking #{{ record.booking.id }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% if record.description %}
+                                <p class="mb-1 mt-1">{{ record.description }}</p>
+                                {% endif %}
+                                {% if user.is_staff and record.vet_notes %}
+                                <div class="alert alert-light py-1 px-2 mb-0 mt-1">
+                                    <small><strong>Staff Notes:</strong> {{ record.vet_notes }}</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No care history recorded yet.</p>
+                        <p class="text-muted"><small>Records are automatically created when appointments are completed.</small></p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

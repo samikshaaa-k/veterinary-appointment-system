@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Fur GroomMed{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
+            <p class="text-muted">Manage your pets and appointments from here.</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-dog fa-2x mb-2"></i>
+                    <h3>{{ pets.count }}</h3>
+                    <p class="mb-0">My Pets</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x mb-2"></i>
+                    <h3>{{ pending_bookings }}</h3>
+                    <p class="mb-0">Pending</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                    <h3>{{ approved_bookings }}</h3>
+                    <p class="mb-0">Approved</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar-check fa-2x mb-2"></i>
+                    <h3>{{ completed_bookings }}</h3>
+                    <p class="mb-0">Completed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- My Pets Section -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-paw"></i> My Pets</h5>
+                    <a href="{% url 'pets:pet_add' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Add Pet
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if pets %}
+                        <div class="list-group list-group-flush">
+                            {% for pet in pets %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-{% if pet.species == 'DOG' %}dog{% elif pet.species == 'CAT' %}cat{% else %}paw{% endif %} text-primary"></i>
+                                    <strong>{{ pet.name }}</strong>
+                                    <small class="text-muted">- {{ pet.breed }}, {{ pet.age }} yrs</small>
+                                </div>
+                                <div>
+                                    <a href="{% url 'pets:pet_edit' pet.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-paw fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No pets added yet.</p>
+                            <a href="{% url 'pets:pet_add' %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add Your First Pet
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'pets:pet_list' %}">View all pets <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings Section -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Recent Bookings</h5>
+                    <a href="{% url 'bookings:booking_create' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> New Booking
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if bookings %}
+                        <div class="list-group list-group-flush">
+                            {% for booking in bookings %}
+                            <a href="{% url 'bookings:booking_detail' booking.pk %}" class="list-group-item list-group-item-action">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ booking.service.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">
+                                            {{ booking.pet.name }} | {{ booking.appointment_date }} at {{ booking.formatted_time }}
+                                        </small>
+                                    </div>
+                                    <span class="badge {{ booking.get_status_badge_class }}">
+                                        {{ booking.get_status_display }}
+                                    </span>
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No bookings yet.</p>
+                            <a href="{% url 'bookings:booking_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Book Appointment
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'bookings:booking_list' %}">View all bookings <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                    <div class="btn-group">
+                        <a href="{% url 'bookings:booking_create' %}" class="btn btn-primary">
+                            <i class="fas fa-calendar-plus"></i> Book Appointment
+                        </a>
+                        <a href="{% url 'pets:pet_add' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-plus"></i> Add Pet
+                        </a>
+                        <a href="{% url 'services:service_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-list"></i> View Services
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
