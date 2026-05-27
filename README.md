@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Fur GroomMed - Pet Grooming and Veterinary Appointment Booking System
 
 ![Python](https://img.shields.io/badge/Python-3.11+-blue)
@@ -406,3 +407,6 @@ This project is licensed under the MIT License.
 ---
 
 ⭐ Star this repository if you found it helpful!
+=======
+# veterinary-appointment-system
+>>>>>>> e00d824b29e673d146c2269eabd312e770985bdf
